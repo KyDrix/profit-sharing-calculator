@@ -257,6 +257,15 @@
             Share a clean picture or text breakdown in Telegram, WhatsApp, or Messenger.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" id="saveHistoryBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-700 text-sm font-semibold px-4 py-2.5 rounded-xl border border-emerald-200 transition cursor-pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              Save to History
+            </button>
+
             <button type="button" id="copyTextBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -294,6 +303,27 @@
             </p>
           </div>
         </details>
+      </div>
+
+      <!-- Saved History Card -->
+      <div id="historyCard" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+              Saved History
+              <span id="historyCount" class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">0</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Past profit splits you saved. Stored in this browser only.</p>
+          </div>
+          <button type="button" id="clearHistoryBtn" class="text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer hidden">
+            Clear all
+          </button>
+        </div>
+
+        <div id="historyEmpty" class="text-sm text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl px-4 py-6 text-center">
+          Nothing saved yet. Click <strong class="text-slate-700">Save to History</strong> after a calculation to keep it here.
+        </div>
+        <div id="historyList" class="space-y-2.5"></div>
       </div>
 
     </section>
@@ -354,6 +384,26 @@
           </svg>
           Share Image
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Detail Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="min-w-0">
+          <h3 id="historyModalTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">Saved Record</h3>
+          <p id="historyModalSub" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" id="historyModalClose" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="historyModalBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+      <div class="p-4 border-t border-slate-200 flex flex-wrap justify-end gap-2.5 bg-white">
+        <button type="button" id="historyModalCopy" class="min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold px-4 py-2 rounded-xl border border-slate-200 transition cursor-pointer">Copy Text</button>
+        <button type="button" id="historyModalLoad" class="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-blue-600/20 transition cursor-pointer">Load into Calculator</button>
       </div>
     </div>
   </div>
@@ -1360,6 +1410,314 @@
       els.downloadImgBtn.addEventListener('click', downloadSummaryPng);
       els.copyImgBtn.addEventListener('click', copySummaryImage);
       els.shareImgBtn.addEventListener('click', shareSummaryImage);
+
+      // ========================================================================
+      // SAVED HISTORY (localStorage)
+      // ========================================================================
+      const HISTORY_KEY = 'equitysplit_history_v1';
+      let history = [];
+      let viewingId = null;
+
+      const hEls = {
+        saveBtn: document.getElementById('saveHistoryBtn'),
+        list: document.getElementById('historyList'),
+        empty: document.getElementById('historyEmpty'),
+        count: document.getElementById('historyCount'),
+        clearBtn: document.getElementById('clearHistoryBtn'),
+        modal: document.getElementById('historyModal'),
+        modalTitle: document.getElementById('historyModalTitle'),
+        modalSub: document.getElementById('historyModalSub'),
+        modalBody: document.getElementById('historyModalBody'),
+        modalClose: document.getElementById('historyModalClose'),
+        modalLoad: document.getElementById('historyModalLoad'),
+        modalCopy: document.getElementById('historyModalCopy')
+      };
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          history = Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          history = [];
+        }
+      }
+
+      function persistHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Format using the currency the record was saved in (not the current one)
+      function formatMoneyIn(amount, cur) {
+        const num = Number.isFinite(amount) ? amount : 0;
+        const c = cur || state.currency;
+        const abs = Math.abs(num).toLocaleString('en-US', {
+          minimumFractionDigits: c.decimals,
+          maximumFractionDigits: c.decimals
+        });
+        return `${num < 0 ? '-' : ''}${c.symbol}${abs}`;
+      }
+
+      function formatSavedAt(ts) {
+        try {
+          return new Date(ts).toLocaleString('en-US', {
+            month: 'short', day: 'numeric', year: 'numeric',
+            hour: 'numeric', minute: '2-digit'
+          });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function findEntry(id) {
+        return history.find(h => h.id === id);
+      }
+
+      function saveCurrentToHistory() {
+        const data = calculateBreakdown();
+        const entry = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          savedAt: Date.now(),
+          businessName: data.businessName,
+          periodLabel: data.periodLabel,
+          currency: { code: state.currency.code, symbol: state.currency.symbol, decimals: state.currency.decimals },
+          totalCapital: data.totalCapital,
+          netProfit: data.netProfit,
+          retainedProfit: data.retainedProfit,
+          distributableProfit: data.distributableProfit,
+          reinvestPct: data.reinvestPct,
+          breakdown: data.breakdown.map(b => ({
+            name: b.name, color: b.color, invested: b.invested,
+            sharePercent: b.sharePercent, profitEarned: b.profitEarned, totalReturn: b.totalReturn
+          })),
+          inputs: {
+            profitMode: state.profitMode,
+            directProfit: state.directProfit,
+            revenue: state.revenue,
+            expenses: state.expenses,
+            reinvestPct: state.reinvestPct,
+            partners: state.partners.map(p => ({ id: p.id, name: p.name, investment: p.investment }))
+          }
+        };
+
+        history.unshift(entry);
+        if (!persistHistory()) {
+          history.shift();
+          showToast('Could not save: browser storage is unavailable');
+          return;
+        }
+        renderHistory();
+        showToast(`Saved "${entry.periodLabel}" to history`);
+      }
+
+      function renderHistory() {
+        hEls.count.textContent = history.length;
+        hEls.empty.classList.toggle('hidden', history.length > 0);
+        hEls.clearBtn.classList.toggle('hidden', history.length === 0);
+
+        hEls.list.innerHTML = history.map(h => {
+          const profitColor = h.netProfit < 0 ? 'text-red-600' : 'text-emerald-600';
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 hover:border-slate-300 hover:bg-slate-50/60 transition" data-id="${h.id}">
+              <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(h.periodLabel)}</div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(h.businessName)} • ${h.breakdown.length} ${h.breakdown.length === 1 ? 'partner' : 'partners'} • saved ${escapeHtml(formatSavedAt(h.savedAt))}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Net Profit</div>
+                  <div class="text-sm font-extrabold tabular-nums ${profitColor}">${formatMoneyIn(h.netProfit, h.currency)}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <button type="button" data-action="view" data-id="${h.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer">View</button>
+                <button type="button" data-action="load" data-id="${h.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">Load into Calculator</button>
+                <button type="button" data-action="delete" data-id="${h.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer ml-auto">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function historyEntryText(h) {
+        const cur = h.currency;
+        const lines = [
+          `📊 *${h.businessName.toUpperCase()} — PROFIT SHARING*`,
+          `📅 ${h.periodLabel}`,
+          `• Total Capital: ${formatMoneyIn(h.totalCapital, cur)}`,
+          `• Net Profit: ${formatMoneyIn(h.netProfit, cur)}`
+        ];
+        if (h.reinvestPct > 0 && h.netProfit > 0) {
+          lines.push(`• Reinvested (${Math.round(h.reinvestPct)}%): ${formatMoneyIn(h.retainedProfit, cur)}`);
+          lines.push(`• Distributable Profit: ${formatMoneyIn(h.distributableProfit, cur)}`);
+        }
+        lines.push(``, `👥 *PARTNER BREAKDOWN:*`);
+        h.breakdown.forEach(b => {
+          const sign = b.profitEarned > 0 ? '+' : '';
+          lines.push(
+            `• *${b.name}* (${formatPercent(b.sharePercent)})\n` +
+            `  Invested: ${formatMoneyIn(b.invested, cur)} | Profit: ${sign}${formatMoneyIn(b.profitEarned, cur)} | Total: ${formatMoneyIn(b.totalReturn, cur)}`
+          );
+        });
+        return lines.join('\n');
+      }
+
+      function openHistoryView(id) {
+        const h = findEntry(id);
+        if (!h) return;
+        viewingId = id;
+        const cur = h.currency;
+
+        hEls.modalTitle.textContent = h.periodLabel;
+        hEls.modalSub.textContent = `${h.businessName} • saved ${formatSavedAt(h.savedAt)}`;
+
+        const kpi = (label, value, color) => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">${label}</div>
+            <div class="text-base font-extrabold tabular-nums ${color}">${value}</div>
+          </div>`;
+
+        const rows = h.breakdown.map(b => {
+          const pc = b.profitEarned > 0 ? 'text-emerald-600 font-bold' : (b.profitEarned < 0 ? 'text-red-600 font-bold' : 'text-slate-700 font-semibold');
+          const pp = b.profitEarned > 0 ? '+' : '';
+          return `
+            <tr>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background-color:${b.color};"></span>
+                <span class="font-semibold text-slate-900">${escapeHtml(b.name)}</span>
+              </td>
+              <td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-slate-700">${formatMoneyIn(b.invested, cur)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">${formatPercent(b.sharePercent)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap ${pc}">${pp}${formatMoneyIn(b.profitEarned, cur)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold text-slate-900">${formatMoneyIn(b.totalReturn, cur)}</td>
+            </tr>`;
+        }).join('');
+
+        hEls.modalBody.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            ${kpi('Total Capital', formatMoneyIn(h.totalCapital, cur), 'text-slate-900')}
+            ${kpi('Net Profit', formatMoneyIn(h.netProfit, cur), h.netProfit < 0 ? 'text-red-600' : 'text-slate-900')}
+            ${kpi('Distributable', formatMoneyIn(h.distributableProfit, cur), 'text-emerald-600')}
+            ${kpi('Reinvested', formatMoneyIn(h.retainedProfit, cur) + ' (' + Math.round(h.reinvestPct) + '%)', 'text-slate-900')}
+          </div>
+          <div class="w-full overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2.5 px-3">Partner</th>
+                  <th class="py-2.5 px-3 text-right">Invested</th>
+                  <th class="py-2.5 px-3 text-right">Ownership</th>
+                  <th class="py-2.5 px-3 text-right">Profit</th>
+                  <th class="py-2.5 px-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rows}</tbody>
+            </table>
+          </div>`;
+
+        hEls.modal.classList.remove('hidden');
+        hEls.modal.classList.add('flex');
+      }
+
+      function closeHistoryView() {
+        hEls.modal.classList.add('hidden');
+        hEls.modal.classList.remove('flex');
+        viewingId = null;
+      }
+
+      function loadEntryIntoCalculator(id) {
+        const h = findEntry(id);
+        if (!h) return;
+        const inp = h.inputs;
+
+        state.businessName = h.businessName;
+        state.periodLabel = h.periodLabel;
+        state.partners = inp.partners.map(p => ({ id: p.id, name: p.name, investment: p.investment }));
+        state.nextId = state.partners.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+        state.directProfit = inp.directProfit;
+        state.revenue = inp.revenue;
+        state.expenses = inp.expenses;
+        state.reinvestPct = inp.reinvestPct;
+
+        els.businessNameInput.value = state.businessName;
+        els.periodLabelInput.value = state.periodLabel;
+        els.netProfitInput.value = state.directProfit;
+        els.revenueInput.value = state.revenue;
+        els.expensesInput.value = state.expenses;
+        els.reinvestSlider.value = state.reinvestPct;
+        els.reinvestInput.value = state.reinvestPct;
+
+        // Restore the profit-entry tab, then the currency
+        (inp.profitMode === 'calc' ? els.modeCalcBtn : els.modeDirectBtn).click();
+        els.currencySelect.value = h.currency.code;
+        els.currencySelect.dispatchEvent(new Event('change'));
+
+        renderPartnerInputs();
+        renderResults();
+        closeHistoryView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Loaded "${h.periodLabel}" into the calculator`);
+      }
+
+      function deleteEntry(id) {
+        const h = findEntry(id);
+        if (!h) return;
+        if (!window.confirm(`Delete "${h.periodLabel}" from history?`)) return;
+        const backup = history.slice();
+        history = history.filter(x => x.id !== id);
+        if (!persistHistory()) {
+          history = backup;
+          showToast('Could not delete: browser storage is unavailable');
+          return;
+        }
+        renderHistory();
+        showToast('Deleted from history');
+      }
+
+      hEls.saveBtn.addEventListener('click', saveCurrentToHistory);
+
+      hEls.list.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        if (action === 'view') openHistoryView(id);
+        else if (action === 'load') loadEntryIntoCalculator(id);
+        else if (action === 'delete') deleteEntry(id);
+      });
+
+      hEls.clearBtn.addEventListener('click', () => {
+        if (!history.length) return;
+        if (!window.confirm(`Delete all ${history.length} saved records? This cannot be undone.`)) return;
+        const backup = history.slice();
+        history = [];
+        if (!persistHistory()) {
+          history = backup;
+          showToast('Could not clear: browser storage is unavailable');
+          return;
+        }
+        renderHistory();
+        showToast('History cleared');
+      });
+
+      hEls.modalClose.addEventListener('click', closeHistoryView);
+      hEls.modal.addEventListener('click', (e) => { if (e.target === hEls.modal) closeHistoryView(); });
+      hEls.modalLoad.addEventListener('click', () => { if (viewingId) loadEntryIntoCalculator(viewingId); });
+      hEls.modalCopy.addEventListener('click', () => {
+        const h = viewingId && findEntry(viewingId);
+        if (h) copyTextToClipboard(historyEntryText(h));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !hEls.modal.classList.contains('hidden')) closeHistoryView();
+      });
+
+      loadHistory();
+      renderHistory();
 
       // Initial Render
       renderPartnerInputs();
