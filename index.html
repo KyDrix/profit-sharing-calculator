@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EquitySplit — Small Business Profit Sharing Calculator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased pb-16 selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">EquitySplit</h1>
+          <p class="text-xs text-slate-500">Fair Profit Sharing Calculator for Partners & Friends</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+          <label for="currencySelect" class="text-xs font-semibold text-slate-600">Currency:</label>
+          <select id="currencySelect" class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 cursor-pointer focus:outline-none" aria-label="Select Currency">
+            <option value="USD" data-symbol="$" data-decimals="2">USD ($)</option>
+            <option value="KHR" data-symbol="៛" data-decimals="0">KHR (៛)</option>
+            <option value="EUR" data-symbol="€" data-decimals="2">EUR (€)</option>
+            <option value="GBP" data-symbol="£" data-decimals="2">GBP (£)</option>
+            <option value="THB" data-symbol="฿" data-decimals="2">THB (฿)</option>
+            <option value="VND" data-symbol="₫" data-decimals="0">VND (₫)</option>
+            <option value="SGD" data-symbol="S$" data-decimals="2">SGD (S$)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: INPUTS (5 cols on lg) -->
+    <section class="lg:col-span-5 space-y-6" aria-label="Inputs and Settings">
+
+      <!-- 0. Business / Project Details Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="mb-3.5">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 text-xs font-extrabold flex items-center justify-center">1</span>
+            Business & Period Info
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Displayed on your generated summary picture.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="businessNameInput" class="block text-xs font-semibold text-slate-600 mb-1">Business / Project Name</label>
+            <input type="text" id="businessNameInput" value="Our Small Business" placeholder="e.g., Coffee Cart Venture" class="w-full h-10 px-3 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition">
+          </div>
+          <div>
+            <label for="periodLabelInput" class="block text-xs font-semibold text-slate-600 mb-1">Period / Date Label</label>
+            <input type="text" id="periodLabelInput" placeholder="e.g., December 2026" class="w-full h-10 px-3 text-sm font-medium text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition">
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Partners & Investments Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 text-xs font-extrabold flex items-center justify-center">2</span>
+              Partners & Investments
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Enter how much capital each person contributed.</p>
+          </div>
+          <button type="button" id="resetBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg transition shrink-0" title="Reset to default example">
+            ↺ Reset
+          </button>
+        </div>
+
+        <div id="partnerList" class="space-y-2.5 mb-4">
+          <!-- Dynamic partner rows inserted here -->
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="addPartnerBtn" class="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shadow-blue-600/20 transition cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Partner
+          </button>
+          <button type="button" id="clearValuesBtn" class="min-h-[42px] inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 text-sm font-semibold px-4 py-2 rounded-xl border border-slate-200 transition cursor-pointer">
+            Zero Out
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Business Profit & Settings Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 text-xs font-extrabold flex items-center justify-center">3</span>
+            Business Profit & Reinvestment
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Set your profit amount and optional reinvestment %.</p>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200 mb-4" role="tablist">
+          <button type="button" id="modeDirectBtn" role="tab" aria-selected="true" class="py-2 px-3 text-xs font-bold rounded-lg bg-white text-blue-600 shadow-sm transition cursor-pointer">
+            Total Net Profit
+          </button>
+          <button type="button" id="modeCalcBtn" role="tab" aria-selected="false" class="py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Revenue − Expenses
+          </button>
+        </div>
+
+        <!-- Mode A: Direct Net Profit Input -->
+        <div id="directProfitPanel">
+          <label for="netProfitInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Total Net Profit</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-bold text-slate-400 pointer-events-none currency-symbol">$</span>
+            <input type="number" id="netProfitInput" step="any" value="1500" placeholder="0.00" class="w-full h-11 pl-9 pr-3.5 text-sm font-bold tabular-nums text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition">
+          </div>
+        </div>
+
+        <!-- Mode B: Revenue & Expenses Inputs -->
+        <div id="calcProfitPanel" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="revenueInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Total Revenue</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-sm font-bold text-slate-400 pointer-events-none currency-symbol">$</span>
+                <input type="number" id="revenueInput" min="0" step="any" value="5000" placeholder="0.00" class="w-full h-11 pl-8 pr-3 text-sm font-bold tabular-nums text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition">
+              </div>
+            </div>
+            <div>
+              <label for="expensesInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Total Expenses</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-sm font-bold text-slate-400 pointer-events-none currency-symbol">$</span>
+                <input type="number" id="expensesInput" min="0" step="any" value="3500" placeholder="0.00" class="w-full h-11 pl-8 pr-3 text-sm font-bold tabular-nums text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition">
+              </div>
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-700">Calculated Net Profit:</span>
+            <strong id="computedNetLabel" class="text-sm font-extrabold text-blue-600 tabular-nums">$1,500.00</strong>
+          </div>
+        </div>
+
+        <!-- Reinvest Percentage Slider & Input -->
+        <div class="mt-5 pt-4 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <label for="reinvestSlider" class="text-xs font-semibold text-slate-700">Reinvest % into Business</label>
+            <span class="text-xs text-slate-400">Kept for growth</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="range" id="reinvestSlider" min="0" max="100" step="1" value="0" class="flex-1 h-2 bg-slate-200 rounded-lg accent-blue-600 cursor-pointer">
+            <div class="relative w-20 flex items-center">
+              <input type="number" id="reinvestInput" min="0" max="100" step="1" value="0" aria-label="Reinvest percentage" class="w-full h-9 pl-2.5 pr-6 text-right text-sm font-bold tabular-nums text-slate-900 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600">
+              <span class="absolute right-2.5 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE RESULTS DASHBOARD (7 cols on lg) -->
+    <section class="lg:col-span-7 space-y-6" aria-label="Profit Sharing Results">
+
+      <!-- Summary KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-blue-600"></div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total Capital Invested</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="kpiTotalCapital">$0.00</div>
+          <div class="text-xs text-slate-500 mt-1" id="kpiPartnerCount">0 partners</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-emerald-500"></div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Distributable Profit</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums tracking-tight" id="kpiDistributable">$0.00</div>
+          <div class="text-xs text-slate-500 mt-1">Split among partners</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm relative overflow-hidden">
+          <div class="absolute inset-y-0 left-0 w-1 bg-amber-500"></div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Retained / Reinvested</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="kpiRetained">$0.00</div>
+          <div class="text-xs text-slate-500 mt-1" id="kpiReinvestNote">0% kept in business</div>
+        </div>
+      </div>
+
+      <!-- Main Breakdown Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Ownership & Profit Breakdown</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Live calculation based on exact capital contribution ratio.</p>
+          </div>
+          <span id="liveHeaderBadge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full border border-slate-200">
+            Our Small Business
+          </span>
+        </div>
+
+        <!-- Visual Stacked Ownership Bar -->
+        <div id="visualSection" class="mb-6">
+          <div id="stackedBar" class="h-4 w-full bg-slate-100 rounded-full overflow-hidden flex border border-slate-200" role="img" aria-label="Ownership distribution chart"></div>
+          <div id="legendList" class="flex flex-wrap gap-x-5 gap-y-2 mt-3"></div>
+        </div>
+
+        <!-- Breakdown Table -->
+        <div class="w-full overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-3.5 whitespace-nowrap">Partner</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Invested</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Ownership %</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Profit Earned</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Total Return</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </tbody>
+            <tfoot id="resultsTableFoot" class="bg-slate-50 font-bold border-t-2 border-slate-200">
+              <!-- Populated dynamically -->
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Action Bar: Generate Summary Picture (Primary) & Copy Text (Secondary) -->
+        <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">
+            Share a clean picture or text breakdown in Telegram, WhatsApp, or Messenger.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" id="copyTextBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy Text
+            </button>
+
+            <button type="button" id="generatePicBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 active:scale-[0.98] text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-md shadow-blue-600/20 transition cursor-pointer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              Generate Summary Picture
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Formula Explainer -->
+        <details class="mt-5 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden group">
+          <summary class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer flex items-center justify-between select-none list-none">
+            <span>How the Math Works</span>
+            <span class="text-slate-400 text-xs transition-transform duration-200 group-open:rotate-180">▼</span>
+          </summary>
+          <div class="px-4 pb-4 pt-3 text-xs sm:text-sm text-slate-600 border-t border-slate-200 space-y-2">
+            <p>Each partner receives profit strictly proportional to the percentage of total startup capital they contributed:</p>
+            <div class="bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 font-mono text-xs text-blue-600 font-semibold overflow-x-auto">
+              (Individual Investment ÷ Total Investment) × Distributable Profit = Individual Profit Share
+            </div>
+            <p class="leading-relaxed">
+              <strong>Step 1:</strong> Sum everyone's investments to get <em>Total Capital Invested</em>.<br>
+              <strong>Step 2:</strong> Subtract any <em>Reinvested %</em> from Net Profit to find the <em>Distributable Profit</em>.<br>
+              <strong>Step 3:</strong> Multiply each partner's ownership share (%) by the Distributable Profit. <em>Total Return</em> equals their original investment plus their profit earned.
+            </p>
+          </div>
+        </details>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Hidden High-Resolution Canvas for Image Generation -->
+  <canvas id="summaryCanvas" class="hidden"></canvas>
+
+  <!-- Summary Picture Preview Modal -->
+  <div id="imageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.18s_ease-out]">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="modalTitle" class="text-sm sm:text-base font-bold text-slate-900">Summary Picture Ready</h3>
+          <p class="text-xs text-slate-500">Send directly to your friends' group chat</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 flex items-center justify-center transition cursor-pointer" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Image Preview Container -->
+      <div class="p-4 sm:p-5 overflow-y-auto bg-slate-100/80 flex-1 flex items-center justify-center">
+        <img id="previewImg" alt="Generated Profit Sharing Summary Card" class="max-w-full h-auto rounded-xl shadow-lg border border-slate-200/80">
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="p-4 bg-white border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <button type="button" id="downloadImgBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download PNG
+        </button>
+
+        <button type="button" id="copyImgBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm shadow-blue-600/20 transition cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Image
+        </button>
+
+        <button type="button" id="shareImgBtn" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm shadow-emerald-600/20 transition cursor-pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          Share Image
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 opacity-0 translate-y-4 pointer-events-none transition-all duration-200" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMessage">Done!</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Distinct accessible color palette for partners
+      const PARTNER_COLORS = [
+        '#2563eb', // Blue
+        '#10b981', // Emerald
+        '#f59e0b', // Amber
+        '#8b5cf6', // Violet
+        '#ec4899', // Pink
+        '#06b6d4', // Cyan
+        '#f97316', // Orange
+        '#14b8a6', // Teal
+        '#6366f1', // Indigo
+        '#84cc16'  // Lime
+      ];
+
+      // Default example partners
+      const DEFAULT_PARTNERS = [
+        { id: 1, name: 'Alex', investment: 2000 },
+        { id: 2, name: 'Sophea', investment: 1500 },
+        { id: 3, name: 'David', investment: 1500 }
+      ];
+
+      // Format current date cleanly as default period label
+      function getDefaultDateLabel() {
+        try {
+          return new Date().toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+        } catch (e) {
+          return 'Profit Distribution';
+        }
+      }
+
+      // Application State
+      let state = {
+        businessName: 'Our Small Business',
+        periodLabel: getDefaultDateLabel(),
+        partners: JSON.parse(JSON.stringify(DEFAULT_PARTNERS)),
+        nextId: 4,
+        profitMode: 'direct', // 'direct' | 'calc'
+        directProfit: 1500,
+        revenue: 5000,
+        expenses: 3500,
+        reinvestPct: 0,
+        currency: {
+          code: 'USD',
+          symbol: '$',
+          decimals: 2
+        }
+      };
+
+      // Cache DOM references
+      const els = {
+        currencySelect: document.getElementById('currencySelect'),
+        businessNameInput: document.getElementById('businessNameInput'),
+        periodLabelInput: document.getElementById('periodLabelInput'),
+        liveHeaderBadge: document.getElementById('liveHeaderBadge'),
+        partnerList: document.getElementById('partnerList'),
+        addPartnerBtn: document.getElementById('addPartnerBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        clearValuesBtn: document.getElementById('clearValuesBtn'),
+        modeDirectBtn: document.getElementById('modeDirectBtn'),
+        modeCalcBtn: document.getElementById('modeCalcBtn'),
+        directProfitPanel: document.getElementById('directProfitPanel'),
+        calcProfitPanel: document.getElementById('calcProfitPanel'),
+        netProfitInput: document.getElementById('netProfitInput'),
+        revenueInput: document.getElementById('revenueInput'),
+        expensesInput: document.getElementById('expensesInput'),
+        computedNetLabel: document.getElementById('computedNetLabel'),
+        reinvestSlider: document.getElementById('reinvestSlider'),
+        reinvestInput: document.getElementById('reinvestInput'),
+        kpiTotalCapital: document.getElementById('kpiTotalCapital'),
+        kpiPartnerCount: document.getElementById('kpiPartnerCount'),
+        kpiDistributable: document.getElementById('kpiDistributable'),
+        kpiRetained: document.getElementById('kpiRetained'),
+        kpiReinvestNote: document.getElementById('kpiReinvestNote'),
+        visualSection: document.getElementById('visualSection'),
+        stackedBar: document.getElementById('stackedBar'),
+        legendList: document.getElementById('legendList'),
+        resultsTableBody: document.getElementById('resultsTableBody'),
+        resultsTableFoot: document.getElementById('resultsTableFoot'),
+        copyTextBtn: document.getElementById('copyTextBtn'),
+        generatePicBtn: document.getElementById('generatePicBtn'),
+        summaryCanvas: document.getElementById('summaryCanvas'),
+        imageModal: document.getElementById('imageModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        previewImg: document.getElementById('previewImg'),
+        downloadImgBtn: document.getElementById('downloadImgBtn'),
+        copyImgBtn: document.getElementById('copyImgBtn'),
+        shareImgBtn: document.getElementById('shareImgBtn'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // Set initial date label in input
+      els.periodLabelInput.value = state.periodLabel;
+
+      let toastTimer = null;
+
+      // ========================================================================
+      // FORMATTING HELPERS
+      // ========================================================================
+      function formatMoney(amount) {
+        const num = Number.isFinite(amount) ? amount : 0;
+        const { symbol, decimals } = state.currency;
+        const isNegative = num < 0;
+        const absVal = Math.abs(num);
+
+        const formattedNumber = absVal.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+
+        return `${isNegative ? '-' : ''}${symbol}${formattedNumber}`;
+      }
+
+      function formatPercent(pct) {
+        const num = Number.isFinite(pct) ? pct : 0;
+        return `${num.toFixed(2)}%`;
+      }
+
+      function getPartnerColor(index) {
+        return PARTNER_COLORS[index % PARTNER_COLORS.length];
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message) {
+        els.toastMessage.textContent = message;
+        els.toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      // ========================================================================
+      // CORE CALCULATION ENGINE
+      // ========================================================================
+      function calculateBreakdown() {
+        const totalCapital = state.partners.reduce((sum, p) => {
+          const val = parseFloat(p.investment);
+          return sum + (val > 0 ? val : 0);
+        }, 0);
+
+        const netProfit = state.profitMode === 'direct'
+          ? (parseFloat(state.directProfit) || 0)
+          : ((parseFloat(state.revenue) || 0) - (parseFloat(state.expenses) || 0));
+
+        const reinvestRate = Math.min(100, Math.max(0, parseFloat(state.reinvestPct) || 0)) / 100;
+        const retainedProfit = netProfit > 0 ? netProfit * reinvestRate : 0;
+        const distributableProfit = netProfit - retainedProfit;
+
+        const breakdown = state.partners.map((partner, idx) => {
+          const invested = Math.max(0, parseFloat(partner.investment) || 0);
+          const shareRatio = totalCapital > 0 ? invested / totalCapital : 0;
+          const sharePercent = shareRatio * 100;
+          const profitEarned = distributableProfit * shareRatio;
+          const totalReturn = invested + profitEarned;
+
+          return {
+            id: partner.id,
+            name: partner.name.trim() || `Partner ${idx + 1}`,
+            color: getPartnerColor(idx),
+            invested,
+            shareRatio,
+            sharePercent,
+            profitEarned,
+            totalReturn
+          };
+        });
+
+        return {
+          businessName: state.businessName.trim() || 'Our Small Business',
+          periodLabel: state.periodLabel.trim() || getDefaultDateLabel(),
+          totalCapital,
+          netProfit,
+          retainedProfit,
+          distributableProfit,
+          reinvestPct: reinvestRate * 100,
+          breakdown
+        };
+      }
+
+      // ========================================================================
+      // UI RENDERING FUNCTIONS
+      // ========================================================================
+      function updateCurrencySymbols() {
+        document.querySelectorAll('.currency-symbol').forEach(el => {
+          el.textContent = state.currency.symbol;
+        });
+      }
+
+      function renderPartnerInputs() {
+        els.partnerList.innerHTML = '';
+
+        state.partners.forEach((partner, index) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-[12px_1.15fr_1fr_38px] gap-2 items-center';
+          const color = getPartnerColor(index);
+
+          row.innerHTML = `
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color};" title="Partner color"></span>
+            <input 
+              type="text" 
+              class="partner-name-input w-full h-10 px-3 text-sm font-medium text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition" 
+              data-id="${partner.id}" 
+              value="${escapeHtml(partner.name)}" 
+              placeholder="Partner ${index + 1}" 
+              aria-label="Partner ${index + 1} name"
+            >
+            <div class="relative flex items-center">
+              <span class="absolute left-3 text-xs font-bold text-slate-400 pointer-events-none currency-symbol">${state.currency.symbol}</span>
+              <input 
+                type="number" 
+                class="partner-inv-input w-full h-10 pl-7 pr-2.5 text-sm font-bold tabular-nums text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition" 
+                data-id="${partner.id}" 
+                value="${partner.investment === '' ? '' : partner.investment}" 
+                min="0" 
+                step="any" 
+                placeholder="0" 
+                aria-label="Partner ${index + 1} investment amount"
+              >
+            </div>
+            <button 
+              type="button" 
+              class="remove-partner-btn w-9 h-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer" 
+              data-id="${partner.id}" 
+              title="Remove partner"
+              aria-label="Remove ${escapeHtml(partner.name || 'partner')}"
+              ${state.partners.length <= 1 ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          `;
+
+          els.partnerList.appendChild(row);
+        });
+      }
+
+      function renderResults() {
+        const data = calculateBreakdown();
+
+        // Update live badge
+        els.liveHeaderBadge.textContent = data.periodLabel
+          ? `${data.businessName} • ${data.periodLabel}`
+          : data.businessName;
+
+        // Update computed net label in Revenue - Expenses mode
+        els.computedNetLabel.textContent = formatMoney(data.netProfit);
+        els.computedNetLabel.className = data.netProfit < 0
+          ? 'text-sm font-extrabold text-red-600 tabular-nums'
+          : 'text-sm font-extrabold text-blue-600 tabular-nums';
+
+        // Update KPI Cards
+        els.kpiTotalCapital.textContent = formatMoney(data.totalCapital);
+        els.kpiPartnerCount.textContent = `${state.partners.length} ${state.partners.length === 1 ? 'partner' : 'partners'}`;
+
+        els.kpiDistributable.textContent = formatMoney(data.distributableProfit);
+        els.kpiDistributable.className = data.distributableProfit < 0
+          ? 'text-xl sm:text-2xl font-extrabold text-red-600 tabular-nums tracking-tight'
+          : 'text-xl sm:text-2xl font-extrabold text-emerald-600 tabular-nums tracking-tight';
+
+        els.kpiRetained.textContent = formatMoney(data.retainedProfit);
+        els.kpiReinvestNote.textContent = `${Math.round(data.reinvestPct)}% kept in business`;
+
+        // Update Visual Stacked Bar & Legend
+        if (data.totalCapital > 0) {
+          els.visualSection.classList.remove('hidden');
+          els.stackedBar.innerHTML = data.breakdown
+            .filter(item => item.sharePercent > 0)
+            .map((item, idx, arr) => `
+              <div 
+                class="h-full transition-all duration-300 ${idx < arr.length - 1 ? 'border-r-2 border-white' : ''}" 
+                style="width: ${item.sharePercent}%; background-color: ${item.color};" 
+                title="${escapeHtml(item.name)}: ${formatPercent(item.sharePercent)}"
+              ></div>
+            `).join('');
+
+          els.legendList.innerHTML = data.breakdown.map(item => `
+            <div class="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color};"></span>
+              <span>${escapeHtml(item.name)}</span>
+              <strong class="text-slate-900 tabular-nums font-bold">${formatPercent(item.sharePercent)}</strong>
+            </div>
+          `).join('');
+        } else {
+          els.visualSection.classList.add('hidden');
+        }
+
+        // Update Results Table
+        els.resultsTableBody.innerHTML = data.breakdown.map(item => {
+          const profitColor = item.profitEarned > 0
+            ? 'text-emerald-600 font-bold'
+            : (item.profitEarned < 0 ? 'text-red-600 font-bold' : 'text-slate-700 font-semibold');
+          const profitPrefix = item.profitEarned > 0 ? '+' : '';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                <div class="flex items-center gap-2 font-semibold text-slate-900">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color};"></span>
+                  <span>${escapeHtml(item.name)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-3.5 text-right tabular-nums text-slate-700 whitespace-nowrap">${formatMoney(item.invested)}</td>
+              <td class="py-3 px-3.5 text-right tabular-nums whitespace-nowrap">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">${formatPercent(item.sharePercent)}</span>
+              </td>
+              <td class="py-3 px-3.5 text-right tabular-nums whitespace-nowrap ${profitColor}">${profitPrefix}${formatMoney(item.profitEarned)}</td>
+              <td class="py-3 px-3.5 text-right tabular-nums font-bold text-slate-900 whitespace-nowrap">${formatMoney(item.totalReturn)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalReturnAll = data.totalCapital + data.distributableProfit;
+        const totalProfitColor = data.distributableProfit > 0
+          ? 'text-emerald-600'
+          : (data.distributableProfit < 0 ? 'text-red-600' : 'text-slate-900');
+        const totalPrefix = data.distributableProfit > 0 ? '+' : '';
+
+        els.resultsTableFoot.innerHTML = `
+          <tr>
+            <td class="py-3 px-3.5 text-slate-900 whitespace-nowrap">Total</td>
+            <td class="py-3 px-3.5 text-right tabular-nums text-slate-900 whitespace-nowrap">${formatMoney(data.totalCapital)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums text-slate-900 whitespace-nowrap">${data.totalCapital > 0 ? '100.00%' : '0.00%'}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums whitespace-nowrap ${totalProfitColor}">${totalPrefix}${formatMoney(data.distributableProfit)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums text-slate-900 whitespace-nowrap">${formatMoney(totalReturnAll)}</td>
+          </tr>
+        `;
+      }
+
+      // ========================================================================
+      // HIGH-RESOLUTION HTML5 CANVAS SUMMARY PICTURE GENERATOR (2x RETINA)
+      // ========================================================================
+      function drawRoundedRect(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+      }
+
+      function truncateText(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let trimmed = text;
+        while (trimmed.length > 1 && ctx.measureText(trimmed + '…').width > maxWidth) {
+          trimmed = trimmed.slice(0, -1);
+        }
+        return trimmed + '…';
+      }
+
+      function renderSummaryCanvas() {
+        const data = calculateBreakdown();
+        const canvas = els.summaryCanvas;
+        const ctx = canvas.getContext('2d');
+
+        // Logical dimensions (rendered at 2x scale for crisp retina output)
+        const scale = 2;
+        const width = 640;
+        const pad = 32;
+        const innerW = width - pad * 2;
+
+        // Dynamic vertical measurements
+        const headerH = 128;
+        const kpiGap = 12;
+        const kpiCardH = 78;
+        const kpiGridH = kpiCardH * 2 + kpiGap;
+
+        const hasCapital = data.totalCapital > 0;
+        const legendRows = hasCapital ? Math.ceil(data.breakdown.length / 2) : 0;
+        const barSectionH = hasCapital ? (54 + legendRows * 24) : 0;
+
+        const tableHeaderH = 38;
+        const rowH = 54;
+        const partnersSectionH = tableHeaderH + data.breakdown.length * rowH + 16;
+        const footerH = 56;
+
+        const height = headerH + 24 + kpiGridH + (hasCapital ? barSectionH + 22 : 22) + partnersSectionH + footerH;
+
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        ctx.scale(scale, scale);
+
+        const fontBase = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        // 1. Card Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Top Header Banner (Deep Navy -> Slate Gradient)
+        const headerGrad = ctx.createLinearGradient(0, 0, width, headerH);
+        headerGrad.addColorStop(0, '#0f172a');
+        headerGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = headerGrad;
+        ctx.fillRect(0, 0, width, headerH);
+
+        // Subtle accent stripe under header
+        const accentGrad = ctx.createLinearGradient(0, 0, width, 0);
+        accentGrad.addColorStop(0, '#2563eb');
+        accentGrad.addColorStop(1, '#10b981');
+        ctx.fillStyle = accentGrad;
+        ctx.fillRect(0, headerH - 4, width, 4);
+
+        // Pill Tag: PROFIT SHARING SUMMARY
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.28)';
+        drawRoundedRect(ctx, pad, 24, 198, 24, 12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(96, 165, 250, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = `700 11px ${fontBase}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('PROFIT SHARING SUMMARY', pad + 14, 36);
+
+        // Date / Period Label on top right
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `600 13px ${fontBase}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(truncateText(ctx, data.periodLabel, 220), width - pad, 36);
+
+        // Business Name Headline
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 26px ${fontBase}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(truncateText(ctx, data.businessName, innerW), pad, 82);
+
+        let curY = headerH + 24;
+
+        // 3. 2x2 KPI Summary Grid
+        const kpiW = (innerW - kpiGap) / 2;
+        const kpis = [
+          {
+            label: 'TOTAL INVESTMENT POOL',
+            value: formatMoney(data.totalCapital),
+            accent: '#2563eb',
+            valColor: '#0f172a',
+            bg: '#f8fafc',
+            border: '#e2e8f0'
+          },
+          {
+            label: 'NET PROFIT',
+            value: formatMoney(data.netProfit),
+            accent: '#0ea5e9',
+            valColor: data.netProfit < 0 ? '#dc2626' : '#0f172a',
+            bg: '#f8fafc',
+            border: '#e2e8f0'
+          },
+          {
+            label: `REINVESTED (${Math.round(data.reinvestPct)}%)`,
+            value: formatMoney(data.retainedProfit),
+            accent: '#f59e0b',
+            valColor: '#b45309',
+            bg: '#fffbeb',
+            border: '#fde68a'
+          },
+          {
+            label: 'DISTRIBUTABLE PROFIT',
+            value: formatMoney(data.distributableProfit),
+            accent: '#10b981',
+            valColor: data.distributableProfit < 0 ? '#dc2626' : '#059669',
+            bg: '#ecfdf5',
+            border: '#a7f3d0'
+          }
+        ];
+
+        kpis.forEach((kpi, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = pad + col * (kpiW + kpiGap);
+          const y = curY + row * (kpiCardH + kpiGap);
+
+          ctx.fillStyle = kpi.bg;
+          drawRoundedRect(ctx, x, y, kpiW, kpiCardH, 12);
+          ctx.fill();
+          ctx.strokeStyle = kpi.border;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Left accent bar
+          ctx.fillStyle = kpi.accent;
+          drawRoundedRect(ctx, x + 8, y + 14, 4, kpiCardH - 28, 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = `700 10.5px ${fontBase}`;
+          ctx.textAlign = 'left';
+          ctx.fillText(kpi.label, x + 22, y + 25);
+
+          ctx.fillStyle = kpi.valColor;
+          ctx.font = `800 21px ${fontBase}`;
+          ctx.fillText(truncateText(ctx, kpi.value, kpiW - 32), x + 22, y + 53);
+        });
+
+        curY += kpiGridH + 22;
+
+        // 4. Visual Ownership Distribution Bar + Legend
+        if (hasCapital) {
+          ctx.fillStyle = '#334155';
+          ctx.font = `700 12px ${fontBase}`;
+          ctx.textAlign = 'left';
+          ctx.fillText('OWNERSHIP DISTRIBUTION', pad, curY + 8);
+
+          const barY = curY + 22;
+          const barH = 16;
+
+          // Track background
+          ctx.fillStyle = '#f1f5f9';
+          drawRoundedRect(ctx, pad, barY, innerW, barH, 8);
+          ctx.fill();
+
+          // Clip rounded bar so segments stay inside rounded corners
+          ctx.save();
+          drawRoundedRect(ctx, pad, barY, innerW, barH, 8);
+          ctx.clip();
+
+          let segX = pad;
+          const activeSegments = data.breakdown.filter(b => b.shareRatio > 0);
+          activeSegments.forEach((seg, idx) => {
+            const segW = innerW * seg.shareRatio;
+            ctx.fillStyle = seg.color;
+            ctx.fillRect(segX, barY, segW, barH);
+            if (idx < activeSegments.length - 1) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(segX + segW - 1.5, barY, 2, barH);
+            }
+            segX += segW;
+          });
+          ctx.restore();
+
+          // Legend items (2 columns)
+          const legStartY = barY + barH + 18;
+          const legColW = innerW / 2;
+          data.breakdown.forEach((item, idx) => {
+            const lCol = idx % 2;
+            const lRow = Math.floor(idx / 2);
+            const lx = pad + lCol * legColW;
+            const ly = legStartY + lRow * 24;
+
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.arc(lx + 5, ly, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#334155';
+            ctx.font = `600 12.5px ${fontBase}`;
+            ctx.textAlign = 'left';
+            const labelStr = `${item.name} (${formatPercent(item.sharePercent)})`;
+            ctx.fillText(truncateText(ctx, labelStr, legColW - 22), lx + 16, ly + 1);
+          });
+
+          curY += barSectionH + 16;
+        }
+
+        // 5. Partner-by-Partner Breakdown Table
+        // Table Container Border
+        const tableBoxH = tableHeaderH + data.breakdown.length * rowH;
+        ctx.fillStyle = '#ffffff';
+        drawRoundedRect(ctx, pad, curY, innerW, tableBoxH, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Table Header Background
+        ctx.save();
+        drawRoundedRect(ctx, pad, curY, innerW, tableBoxH, 12);
+        ctx.clip();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(pad, curY, innerW, tableHeaderH);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(pad, curY + tableHeaderH);
+        ctx.lineTo(pad + innerW, curY + tableHeaderH);
+        ctx.stroke();
+
+        // Column X Coordinates
+        const colPartnerX = pad + 16;
+        const colInvestedX = pad + innerW * 0.56;
+        const colShareX = pad + innerW * 0.74;
+        const colProfitX = pad + innerW - 16;
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `700 11px ${fontBase}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('PARTNER', colPartnerX, curY + tableHeaderH / 2 + 1);
+
+        ctx.textAlign = 'right';
+        ctx.fillText('INVESTED', colInvestedX, curY + tableHeaderH / 2 + 1);
+        ctx.fillText('SHARE', colShareX, curY + tableHeaderH / 2 + 1);
+        ctx.fillText('PROFIT SHARE', colProfitX, curY + tableHeaderH / 2 + 1);
+
+        // Partner Rows
+        data.breakdown.forEach((item, idx) => {
+          const ry = curY + tableHeaderH + idx * rowH;
+          const midY = ry + rowH / 2;
+
+          if (idx % 2 === 1) {
+            ctx.fillStyle = '#fafbfc';
+            ctx.fillRect(pad, ry, innerW, rowH);
+          }
+
+          if (idx > 0) {
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.moveTo(pad, ry);
+            ctx.lineTo(pad + innerW, ry);
+            ctx.stroke();
+          }
+
+          // Color dot
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.arc(colPartnerX + 5, midY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Partner Name
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `700 14px ${fontBase}`;
+          ctx.textAlign = 'left';
+          ctx.fillText(truncateText(ctx, item.name, innerW * 0.36), colPartnerX + 18, midY + 1);
+
+          // Invested Amount
+          ctx.fillStyle = '#475569';
+          ctx.font = `600 13.5px ${fontBase}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(formatMoney(item.invested), colInvestedX, midY + 1);
+
+          // Ownership %
+          ctx.fillStyle = '#334155';
+          ctx.font = `700 13px ${fontBase}`;
+          ctx.fillText(formatPercent(item.sharePercent), colShareX, midY + 1);
+
+          // Profit Share
+          const sign = item.profitEarned > 0 ? '+' : '';
+          ctx.fillStyle = item.profitEarned > 0 ? '#059669' : (item.profitEarned < 0 ? '#dc2626' : '#0f172a');
+          ctx.font = `800 14.5px ${fontBase}`;
+          ctx.fillText(`${sign}${formatMoney(item.profitEarned)}`, colProfitX, midY + 1);
+        });
+
+        ctx.restore();
+
+        // 6. Footer Note
+        const footerY = height - 24;
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.moveTo(pad, height - 44);
+        ctx.lineTo(width - pad, height - 44);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `500 11.5px ${fontBase}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('Calculated proportionally by capital contribution', pad, footerY);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 11.5px ${fontBase}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('EquitySplit', width - pad, footerY);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // Convert canvas to PNG Blob
+      function getCanvasBlob() {
+        return new Promise((resolve) => {
+          els.summaryCanvas.toBlob((blob) => resolve(blob), 'image/png');
+        });
+      }
+
+      function getSafeFilename() {
+        const clean = (state.businessName.trim() || 'profit-sharing')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        return `${clean || 'profit-sharing'}-summary.png`;
+      }
+
+      // ========================================================================
+      // MODAL & IMAGE EXPORT HANDLERS
+      // ========================================================================
+      function openImageModal() {
+        const dataUrl = renderSummaryCanvas();
+        els.previewImg.src = dataUrl;
+        els.imageModal.classList.remove('hidden');
+        els.imageModal.classList.add('flex');
+      }
+
+      function closeImageModal() {
+        els.imageModal.classList.add('hidden');
+        els.imageModal.classList.remove('flex');
+      }
+
+      function downloadSummaryPng() {
+        const dataUrl = els.summaryCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = getSafeFilename();
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('PNG image downloaded!');
+      }
+
+      async function copySummaryImage() {
+        try {
+          if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+            throw new Error('ClipboardItem not supported');
+          }
+          const blob = await getCanvasBlob();
+          if (!blob) throw new Error('Failed to create image blob');
+
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]);
+          showToast('Picture copied! Paste (Ctrl+V / Cmd+V) in your group chat.');
+        } catch (err) {
+          // Fallback if browser restricts image clipboard in sandboxed/iframe contexts
+          downloadSummaryPng();
+          showToast('Direct image copy blocked by browser — downloaded PNG instead!');
+        }
+      }
+
+      async function shareSummaryImage() {
+        try {
+          const blob = await getCanvasBlob();
+          if (!blob) throw new Error('Blob generation failed');
+
+          const file = new File([blob], getSafeFilename(), { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: `${state.businessName || 'Business'} — Profit Sharing Summary`,
+              text: 'Here is our profit sharing breakdown!',
+              files: [file]
+            });
+            showToast('Shared summary picture!');
+          } else {
+            downloadSummaryPng();
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            downloadSummaryPng();
+          }
+        }
+      }
+
+      // ========================================================================
+      // TEXT SUMMARY FALLBACK GENERATOR
+      // ========================================================================
+      function generateChatSummaryText() {
+        const data = calculateBreakdown();
+        const lines = [
+          `📊 *${data.businessName.toUpperCase()} — PROFIT SHARING*`,
+          `📅 ${data.periodLabel}`,
+          `• Total Capital: ${formatMoney(data.totalCapital)}`,
+          `• Net Profit: ${formatMoney(data.netProfit)}`
+        ];
+
+        if (data.reinvestPct > 0 && data.netProfit > 0) {
+          lines.push(`• Reinvested (${Math.round(data.reinvestPct)}%): ${formatMoney(data.retainedProfit)}`);
+          lines.push(`• Distributable Profit: ${formatMoney(data.distributableProfit)}`);
+        }
+
+        lines.push(``, `👥 *PARTNER BREAKDOWN:*`);
+
+        data.breakdown.forEach(item => {
+          const sign = item.profitEarned > 0 ? '+' : '';
+          lines.push(
+            `• *${item.name}* (${formatPercent(item.sharePercent)})\n` +
+            `  Invested: ${formatMoney(item.invested)} | Profit: ${sign}${formatMoney(item.profitEarned)} | Total: ${formatMoney(item.totalReturn)}`
+          );
+        });
+
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast('Text summary copied to clipboard!');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Text summary copied to clipboard!'))
+            .catch(() => showToast('Could not copy automatically.'));
+        }
+      }
+
+      // ========================================================================
+      // EVENT LISTENERS
+      // ========================================================================
+      els.businessNameInput.addEventListener('input', (e) => {
+        state.businessName = e.target.value;
+        renderResults();
+      });
+
+      els.periodLabelInput.addEventListener('input', (e) => {
+        state.periodLabel = e.target.value;
+        renderResults();
+      });
+
+      els.currencySelect.addEventListener('change', (e) => {
+        const selected = e.target.options[e.target.selectedIndex];
+        state.currency = {
+          code: selected.value,
+          symbol: selected.getAttribute('data-symbol'),
+          decimals: parseInt(selected.getAttribute('data-decimals'), 10)
+        };
+        updateCurrencySymbols();
+        renderResults();
+      });
+
+      els.partnerList.addEventListener('input', (e) => {
+        const id = Number(e.target.getAttribute('data-id'));
+        const partner = state.partners.find(p => p.id === id);
+        if (!partner) return;
+
+        if (e.target.classList.contains('partner-name-input')) {
+          partner.name = e.target.value;
+          renderResults();
+        } else if (e.target.classList.contains('partner-inv-input')) {
+          partner.investment = e.target.value;
+          renderResults();
+        }
+      });
+
+      els.partnerList.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('.remove-partner-btn');
+        if (!removeBtn || state.partners.length <= 1) return;
+
+        const id = Number(removeBtn.getAttribute('data-id'));
+        state.partners = state.partners.filter(p => p.id !== id);
+        renderPartnerInputs();
+        renderResults();
+      });
+
+      els.addPartnerBtn.addEventListener('click', () => {
+        const nextNum = state.partners.length + 1;
+        state.partners.push({
+          id: state.nextId++,
+          name: `Friend ${nextNum}`,
+          investment: 1000
+        });
+        renderPartnerInputs();
+        renderResults();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        state.businessName = 'Our Small Business';
+        state.periodLabel = getDefaultDateLabel();
+        state.partners = JSON.parse(JSON.stringify(DEFAULT_PARTNERS));
+        state.nextId = 4;
+        state.directProfit = 1500;
+        state.revenue = 5000;
+        state.expenses = 3500;
+        state.reinvestPct = 0;
+
+        els.businessNameInput.value = state.businessName;
+        els.periodLabelInput.value = state.periodLabel;
+        els.netProfitInput.value = state.directProfit;
+        els.revenueInput.value = state.revenue;
+        els.expensesInput.value = state.expenses;
+        els.reinvestSlider.value = 0;
+        els.reinvestInput.value = 0;
+
+        renderPartnerInputs();
+        renderResults();
+        showToast('Reset to default example');
+      });
+
+      els.clearValuesBtn.addEventListener('click', () => {
+        state.partners.forEach(p => { p.investment = 0; });
+        state.directProfit = 0;
+        state.revenue = 0;
+        state.expenses = 0;
+
+        els.netProfitInput.value = 0;
+        els.revenueInput.value = 0;
+        els.expensesInput.value = 0;
+
+        renderPartnerInputs();
+        renderResults();
+        showToast('All amounts cleared to zero');
+      });
+
+      // Profit Mode Tabs
+      els.modeDirectBtn.addEventListener('click', () => {
+        state.profitMode = 'direct';
+        els.modeDirectBtn.className = 'py-2 px-3 text-xs font-bold rounded-lg bg-white text-blue-600 shadow-sm transition cursor-pointer';
+        els.modeDirectBtn.setAttribute('aria-selected', 'true');
+        els.modeCalcBtn.className = 'py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        els.modeCalcBtn.setAttribute('aria-selected', 'false');
+        els.directProfitPanel.classList.remove('hidden');
+        els.calcProfitPanel.classList.add('hidden');
+        renderResults();
+      });
+
+      els.modeCalcBtn.addEventListener('click', () => {
+        state.profitMode = 'calc';
+        els.modeCalcBtn.className = 'py-2 px-3 text-xs font-bold rounded-lg bg-white text-blue-600 shadow-sm transition cursor-pointer';
+        els.modeCalcBtn.setAttribute('aria-selected', 'true');
+        els.modeDirectBtn.className = 'py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        els.modeDirectBtn.setAttribute('aria-selected', 'false');
+        els.calcProfitPanel.classList.remove('hidden');
+        els.directProfitPanel.classList.add('hidden');
+        renderResults();
+      });
+
+      els.netProfitInput.addEventListener('input', (e) => {
+        state.directProfit = e.target.value;
+        renderResults();
+      });
+
+      els.revenueInput.addEventListener('input', (e) => {
+        state.revenue = e.target.value;
+        renderResults();
+      });
+
+      els.expensesInput.addEventListener('input', (e) => {
+        state.expenses = e.target.value;
+        renderResults();
+      });
+
+      els.reinvestSlider.addEventListener('input', (e) => {
+        state.reinvestPct = e.target.value;
+        els.reinvestInput.value = e.target.value;
+        renderResults();
+      });
+
+      els.reinvestInput.addEventListener('input', (e) => {
+        let val = parseFloat(e.target.value);
+        if (Number.isNaN(val)) val = 0;
+        val = Math.min(100, Math.max(0, val));
+        state.reinvestPct = val;
+        els.reinvestSlider.value = val;
+        renderResults();
+      });
+
+      // Summary Picture & Text Actions
+      els.generatePicBtn.addEventListener('click', openImageModal);
+      els.copyTextBtn.addEventListener('click', () => copyTextToClipboard(generateChatSummaryText()));
+
+      // Modal Controls
+      els.closeModalBtn.addEventListener('click', closeImageModal);
+      els.imageModal.addEventListener('click', (e) => {
+        if (e.target === els.imageModal) closeImageModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !els.imageModal.classList.contains('hidden')) {
+          closeImageModal();
+        }
+      });
+
+      els.downloadImgBtn.addEventListener('click', downloadSummaryPng);
+      els.copyImgBtn.addEventListener('click', copySummaryImage);
+      els.shareImgBtn.addEventListener('click', shareSummaryImage);
+
+      // Initial Render
+      renderPartnerInputs();
+      renderResults();
+    })();
+  </script>
+</body>
+</html>
